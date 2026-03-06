@@ -1,0 +1,1 @@
+print("MLOps AQI Project Environment Ready")
