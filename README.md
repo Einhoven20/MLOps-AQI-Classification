@@ -53,6 +53,7 @@ Struktur repositori mengikuti konvensi Cookiecutter Data Science, yang umum digu
 ├── Makefile                # Utility commands proyek
 ├── README.md               # Dokumentasi proyek
 ├── LICENSE                 # Lisensi proyek
+├── .env                    # Menyimpan API
 └── .gitignore
 ```
 
@@ -111,13 +112,103 @@ MLOps AQI Project Environment Ready
 
 ---
 
+# Data Ingestion & Preprocessing Pipeline
+
+Pada tahap ini, sistem mengimplementasikan pipeline awal untuk pengambilan data dinamis (data ingestion) serta prapemrosesan data (preprocessing) menggunakan OpenWeather API.
+
+## 1. Data Ingestion
+
+Skrip `ingest_data.py` digunakan untuk mengambil data kualitas udara dan cuaca secara real-time dari OpenWeather API.
+
+Proses yang dilakukan:
+
+- Mengambil data dari:
+  - Air Pollution API
+  - Current Weather API
+- Menyimpan data mentah dalam format JSON
+- Menambahkan timestamp pada nama file untuk mencegah overwrite data
+
+Jalankan perintah berikut:
+
+```bash
+python src/aqi_project/ingest_data.py
+```
+
+Output sampel akan disimpan di:
+
+```
+data/raw/
+```
+
+Contoh file yang dihasilkan:
+
+```
+air_pollution_20260312_210501.json
+weather_20260312_210501.json
+```
+
+---
+
+## 2. Data Preprocessing
+
+Skrip `preprocess.py` digunakan untuk memproses data mentah menjadi dataset terstruktur.
+
+Proses yang dilakukan:
+
+- Membaca file JSON terbaru dari folder `data/raw/`
+- Melakukan parsing dan flattening struktur JSON
+- Menggabungkan data kualitas udara dan cuaca
+- Membersihkan dan memilih fitur yang relevan
+- Mengubah data menjadi format tabular (CSV)
+
+Jalankan perintah berikut:
+
+```bash
+python src/aqi_project/preprocess.py
+```
+
+Output akan sampel disimpan di:
+
+```
+data/interim/
+```
+
+Contoh file yang dihasilkan:
+
+```
+cleaned_air_pollution_20260312_210501.csv
+```
+
+---
+
+## 3. Alur Pipeline
+
+Secara keseluruhan, alur data pada tahap ini adalah sebagai berikut:
+
+```
+OpenWeather API
+        ↓
+Data Ingestion (ingest_data.py)
+        ↓
+data/raw (JSON)
+        ↓
+Preprocessing (preprocess.py)
+        ↓
+data/interim (CSV)
+```
+
+Pipeline ini dirancang untuk mendukung pengambilan data secara berkala serta menjadi fondasi untuk tahap feature engineering dan model training pada tahap selanjutnya.
+
+---
+
 # Branching Strategy
 
 Proyek ini menggunakan GitHub Flow sebagai strategi pengelolaan kode.
 
 ```
 main
- └── feat/initial-eda
+ ├── feat/initial-eda
+ ├── feat/data-ingestion
         ↓
      Pull Request
         ↓
@@ -126,22 +217,23 @@ main
 
 Setiap fitur baru dikembangkan dalam branch terpisah sebelum digabungkan kembali ke branch utama (`main`).
 
-Pendekatan ini memastikan pengembangan kode tetap terstruktur, terkontrol, dan mudah dilacak.
+Pendekatan ini memastikan pengembangan kode tetap terstruktur, terkontrol, dan mudah dilacak, serta memisahkan setiap tahapan pengembangan seperti eksplorasi data dan pipeline ingestion.
 
 ---
 
 # Status Proyek
 
-Tahap pengembangan saat ini berfokus pada:
+Tahap pengembangan saat ini telah mencakup:
 
 - Inisialisasi struktur proyek MLOps
 - Konfigurasi GitHub Codespaces
 - Standarisasi dependensi proyek
-- Dokumentasi struktur repositori
+- Implementasi data ingestion dari OpenWeather API
+- Implementasi preprocessing data (cleaning dan transformasi awal)
+- Dokumentasi pipeline data ingestion dan preprocessing
 
 Tahapan selanjutnya akan mencakup:
 
-- Implementasi ingestion data dari OpenWeather API
 - Feature engineering untuk data time-series
 - Pelatihan model klasifikasi risiko kualitas udara
 - Implementasi deteksi data drift

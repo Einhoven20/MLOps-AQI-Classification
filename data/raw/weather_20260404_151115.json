@@ -1,0 +1,47 @@
+{
+  "coord": {
+    "lon": 112.6326,
+    "lat": -7.9666
+  },
+  "weather": [
+    {
+      "id": 501,
+      "main": "Rain",
+      "description": "moderate rain",
+      "icon": "10n"
+    }
+  ],
+  "base": "stations",
+  "main": {
+    "temp": 300.44,
+    "feels_like": 305.37,
+    "temp_min": 300.44,
+    "temp_max": 300.44,
+    "pressure": 1013,
+    "humidity": 95,
+    "sea_level": 1013,
+    "grnd_level": 929
+  },
+  "visibility": 10000,
+  "wind": {
+    "speed": 1.07,
+    "deg": 25,
+    "gust": 1.1
+  },
+  "rain": {
+    "1h": 1.86
+  },
+  "clouds": {
+    "all": 96
+  },
+  "dt": 1775315475,
+  "sys": {
+    "country": "ID",
+    "sunrise": 1775255529,
+    "sunset": 1775298760
+  },
+  "timezone": 25200,
+  "id": 1636722,
+  "name": "Malang",
+  "cod": 200
+}
