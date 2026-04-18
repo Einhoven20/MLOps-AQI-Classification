@@ -1,0 +1,5 @@
+outs:
+- md5: 9ccd624635a792120c1e46f86aef633d
+  size: 352
+  hash: md5
+  path: air_pollution.json

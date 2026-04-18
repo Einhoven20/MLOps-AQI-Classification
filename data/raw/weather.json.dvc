@@ -1,0 +1,5 @@
+outs:
+- md5: df0e75539dfa2ff6acffb96a4fbec849
+  size: 720
+  hash: md5
+  path: weather.json
