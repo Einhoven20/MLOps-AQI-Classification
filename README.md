@@ -53,7 +53,6 @@ Struktur repositori mengikuti konvensi Cookiecutter Data Science, yang umum digu
 ├── Makefile                # Utility commands proyek
 ├── README.md               # Dokumentasi proyek
 ├── LICENSE                 # Lisensi proyek
-├── .env                    # Menyimpan API
 └── .gitignore
 ```
 
@@ -181,6 +180,46 @@ cleaned_air_pollution_20260312_210501.csv
 
 ---
 
+## Data Versioning dengan DVC
+
+Proyek ini menggunakan DVC (Data Version Control) untuk melacak perubahan dataset tanpa menyimpan file besar langsung di Git.
+
+### Inisialisasi
+
+```bash
+dvc init
+```
+
+### Tracking Dataset
+
+```bash
+dvc add data/raw/<file>
+dvc add data/interim/<file>
+```
+
+### Push ke Storage
+
+```bash
+dvc push
+```
+
+### Update Dataset
+
+Setelah data baru ditambahkan:
+
+```bash
+dvc add data/raw/<file>
+dvc add data/interim/<file>
+```
+
+### Melihat Perubahan
+
+```bash
+dvc diff
+```
+
+DVC digunakan untuk memastikan perubahan data antar versi dapat dilacak dengan baik tanpa membebani repositori Git.
+
 ## 3. Alur Pipeline
 
 Secara keseluruhan, alur data pada tahap ini adalah sebagai berikut:
@@ -195,6 +234,8 @@ data/raw (JSON)
 Preprocessing (preprocess.py)
         ↓
 data/interim (CSV)
+        ↓
+Data Versioning Control (DVC)
 ```
 
 Pipeline ini dirancang untuk mendukung pengambilan data secara berkala serta menjadi fondasi untuk tahap feature engineering dan model training pada tahap selanjutnya.
@@ -231,6 +272,7 @@ Tahap pengembangan saat ini telah mencakup:
 - Implementasi data ingestion dari OpenWeather API
 - Implementasi preprocessing data (cleaning dan transformasi awal)
 - Dokumentasi pipeline data ingestion dan preprocessing
+- Versioning dan manajemen dataset menggunakan DVC dan remote storage local
 
 Tahapan selanjutnya akan mencakup:
 
