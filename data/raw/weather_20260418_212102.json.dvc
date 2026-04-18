@@ -1,0 +1,5 @@
+outs:
+- md5: def15ae38d4dd6b3b036462e1cb93fdd
+  size: 719
+  hash: md5
+  path: weather_20260418_212102.json
