@@ -1,6 +1,7 @@
 import requests
 import json
 import os
+from zoneinfo import ZoneInfo
 from datetime import datetime
 from pathlib import Path
 from dotenv import load_dotenv
@@ -30,7 +31,7 @@ def fetch_weather():
 
 # MAIN INGESTION
 def main():
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(ZoneInfo("Asia/Jakarta")).strftime("%Y%m%d_%H%M%S")
 
     air_data = fetch_air_pollution()
     weather_data = fetch_weather()
