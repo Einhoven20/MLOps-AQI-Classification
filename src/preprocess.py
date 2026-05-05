@@ -1,10 +1,13 @@
 import json
 import pandas as pd
 from pathlib import Path
+import os
 
 RAW_DIR = Path("data/raw")
 INTERIM_DIR = Path("data/interim")
 INTERIM_DIR.mkdir(parents=True, exist_ok=True)
+
+OUTPUT_FILE = INTERIM_DIR / "cleaned_air_pollution.csv"
 
 
 def process_latest_file(prefix):
@@ -47,12 +50,13 @@ def preprocess():
 
     df = pd.DataFrame([data])
 
-    # SAVE
-    output_file = INTERIM_DIR / f"cleaned_{air_file.stem}.csv"
-    df.to_csv(output_file, index=False)
+    # APPEND KE CSV
+    if OUTPUT_FILE.exists():
+        df.to_csv(OUTPUT_FILE, mode="a", header=False, index=False)
+    else:
+        df.to_csv(OUTPUT_FILE, index=False)
 
-    print("Data berhasil diproses:")
-    print(output_file)
+    print(f"Data berhasil ditambahkan ke: {OUTPUT_FILE}")
 
 
 if __name__ == "__main__":

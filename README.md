@@ -262,6 +262,21 @@ Pendekatan ini memastikan pengembangan kode tetap terstruktur, terkontrol, dan m
 
 ---
 
+## Model Registry
+
+Model yang digunakan untuk inferensi adalah:
+
+- Model Name: `aqi-classifier`
+- Version: 2
+- Stage: Production
+
+Model ini dipilih berdasarkan hasil eksperimen MLflow dan menggunakan dataset
+global (v2) yang lebih variatif.
+
+Model dapat diakses menggunakan MLflow Model Registry dengan URI: models:/aqi-classifier
+
+---
+
 # Status Proyek
 
 Tahap pengembangan saat ini telah mencakup:

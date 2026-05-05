@@ -1,0 +1,23 @@
+artifact_path: /workspaces/MLOps-AQI-Classification/mlruns/0/models/m-07828d59f29e40ccb974021c59558131/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.11.15
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.8.0
+    skops_trusted_types: null
+mlflow_version: 3.10.1
+model_id: m-07828d59f29e40ccb974021c59558131
+model_size_bytes: 147501
+model_uuid: m-07828d59f29e40ccb974021c59558131
+prompts: null
+run_id: 928fb9c493824c99b25d6e50ae274dd9
+utc_time_created: '2026-05-04 23:40:08.508416'
