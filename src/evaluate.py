@@ -6,7 +6,7 @@ def evaluate_model():
         metrics = json.load(metrics_file)
 
     accuracy = metrics["accuracy"]
-    threshold = 0.70
+    threshold = 0.75
 
     if accuracy >= threshold:
         print("Model passed validation")
