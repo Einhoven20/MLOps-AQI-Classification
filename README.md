@@ -45,9 +45,7 @@ Struktur repositori mengikuti konvensi Cookiecutter Data Science, yang umum digu
 │   └── figures/            # Visualisasi untuk laporan
 │
 ├── src/                    # Source code utama
-│   └── aqi_project/
-│       ├── __init__.py
-│       └── hello.py
+│  
 │
 ├── requirements.txt        # Dependensi Python
 ├── Makefile                # Utility commands proyek

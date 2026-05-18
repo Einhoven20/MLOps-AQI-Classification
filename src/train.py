@@ -1,3 +1,4 @@
+import json
 import pandas as pd
 import mlflow
 import mlflow.sklearn
@@ -51,6 +52,9 @@ def train_model(n_estimators, max_depth):
 
         acc = accuracy_score(y_test, y_pred)
         f1 = f1_score(y_test, y_pred, average="weighted")
+
+        with open("metrics.json", "w") as metrics_file:
+            json.dump({"accuracy": acc, "f1_score": f1}, metrics_file)
 
         mlflow.log_param("n_estimators", n_estimators)
         mlflow.log_param("max_depth", max_depth)
