@@ -9,8 +9,7 @@ from pydantic import BaseModel
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-MODEL_URI = "models:/aqi-classifier/5"
-LOCAL_MODEL_ROOT = BASE_DIR / "mlruns" / "0" / "models"
+LOCAL_MLRUNS_ROOT = BASE_DIR / "mlruns"
 
 mlflow.set_tracking_uri("http://mlflow-server:5000")
 
@@ -31,20 +30,18 @@ class PredictionInput(BaseModel):
 
 
 def _latest_local_model_path() -> Path:
-    artifact_paths = list(LOCAL_MODEL_ROOT.glob("*/artifacts"))
-    if not artifact_paths:
-        raise FileNotFoundError("No local MLflow model artifacts found")
+    model_files = list(LOCAL_MLRUNS_ROOT.rglob("MLmodel"))
+    if not model_files:
+        raise FileNotFoundError("No local MLflow model artifacts found under mlruns/")
 
-    return max(artifact_paths, key=lambda path: path.stat().st_mtime)
+    latest_mlmodel = max(model_files, key=lambda path: path.stat().st_mtime)
+    return latest_mlmodel.parent
 
 
 @lru_cache(maxsize=1)
 def load_model():
-    try:
-        return mlflow.pyfunc.load_model(MODEL_URI)
-    except Exception:
-        local_model_path = _latest_local_model_path()
-        return mlflow.pyfunc.load_model(str(local_model_path))
+    local_model_path = _latest_local_model_path()
+    return mlflow.pyfunc.load_model(str(local_model_path))
 
 
 @app.get("/")
