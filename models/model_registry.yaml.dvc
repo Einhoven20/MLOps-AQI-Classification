@@ -1,0 +1,5 @@
+outs:
+- md5: c74cd0a924d73245e08d5b27baffa772
+  size: 295
+  hash: md5
+  path: model_registry.yaml
