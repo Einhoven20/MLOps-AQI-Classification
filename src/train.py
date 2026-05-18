@@ -1,3 +1,4 @@
+import os
 import json
 import pandas as pd
 import mlflow
@@ -10,6 +11,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.pipeline import Pipeline
 
+mlflow.set_tracking_uri("file:./mlruns")
 
 def train_model(n_estimators, max_depth):
 
