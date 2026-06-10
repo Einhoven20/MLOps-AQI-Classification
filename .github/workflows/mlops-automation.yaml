@@ -26,10 +26,11 @@ jobs:
 
       - name: Run pytest
         run: pytest
-  
+
       - name: Run training
         env:
           MLFLOW_TRACKING_URI: file:./mlruns
+          MLFLOW_ALLOW_FILE_STORE: "true"
         run: python src/train.py
 
       - name: Run evaluation
