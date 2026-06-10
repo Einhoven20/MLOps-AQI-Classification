@@ -2,9 +2,6 @@ name: MLOps Automation
 
 on:
   push:
-    branches:
-      - main
-      - feat/mlops-automation
   pull_request:
     branches:
       - main
