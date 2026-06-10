@@ -508,31 +508,104 @@ Untuk penggunaan harian, alur yang direkomendasikan adalah:
 
 ---
 
-## Model Registry
+# MLflow Model Registry dan Model Serving
 
-Model yang digunakan untuk inferensi adalah:
+Model hasil training didaftarkan ke MLflow Model Registry dengan nama:
 
-- Model Name: `aqi-classifier`
-- Version: 5
-- Stage: Production
+```text
+aqi-classifier
+```
 
-Model ini dipilih berdasarkan hasil eksperimen MLflow terbaru dan disimpan sebagai simulasi registry lokal melalui artefak yang tercatat di `mlruns/`. Pada environment Docker Compose, aplikasi inference akan mencoba memuat model dari registry terlebih dahulu, lalu fallback ke artefak lokal bila metadata registry belum tersedia.
+Versi model yang dipilih untuk serving diberikan alias:
 
-Model dapat diakses menggunakan MLflow Model Registry dengan URI: models:/aqi-classifier
+```text
+@production
+```
+
+Model dapat dijalankan sebagai REST API menggunakan MLflow Models.
+
+## Menjalankan Model Serving
+
+Pastikan MLflow Tracking Server telah berjalan.
+
+```powershell
+$env:MLFLOW_TRACKING_URI="http://localhost:5000"
+```
+
+Kemudian jalankan:
+
+```bash
+mlflow models serve -m "models:/aqi-classifier@production" -p 5001 --no-conda
+```
+
+Endpoint prediksi tersedia pada:
+
+```text
+http://localhost:5001/invocations
+```
+
+Contoh payload:
+
+```json
+{
+  "dataframe_records": [
+    {
+      "pm2_5": 3.14,
+      "pm10": 3.54,
+      "co": 94.31,
+      "no2": 0.34,
+      "o3": 3.98,
+      "temperature": 298.26,
+      "humidity": 91,
+      "pressure": 1010,
+      "wind_speed": 0.89,
+      "location": "Balikpapan"
+    }
+  ]
+}
+```
+---
+
+# Horizontal Scaling
+
+Untuk mensimulasikan penanganan beban kerja yang lebih tinggi, layanan model serving dapat dijalankan dalam beberapa replika menggunakan Docker Compose.
+
+Menjalankan tiga replika:
+
+```bash
+docker compose up -d --scale model-serving=3
+```
+
+Verifikasi replika:
+
+```bash
+docker compose ps
+```
+
+Output akan menampilkan beberapa instance model serving, misalnya:
+
+```text
+model-serving-1
+model-serving-2
+model-serving-3
+```
+
+Pendekatan ini mensimulasikan horizontal scaling pada layanan inferensi sehingga model dapat dilayani oleh beberapa instance secara paralel.
 
 ---
 
 # Status Proyek
 
-Tahap pengembangan saat ini telah mencakup:
+Saat ini proyek telah mengimplementasikan:
 
-- Inisialisasi struktur proyek MLOps
-- Konfigurasi GitHub Codespaces
-- Standarisasi dependensi proyek
-- Implementasi data ingestion dari OpenWeather API
-- Implementasi preprocessing data (cleaning dan transformasi awal)
-- Dokumentasi pipeline data ingestion dan preprocessing
-- Versioning dan manajemen dataset menggunakan DVC dan remote storage local
+- Data ingestion dan preprocessing.
+- Experiment tracking menggunakan MLflow.
+- Dataset versioning menggunakan DVC.
+- Model Registry dan versioning model.
+- GitHub Actions untuk automation pipeline.
+- Docker Compose orchestration.
+- MLflow Model Serving.
+- Simulasi horizontal scaling menggunakan beberapa replika container.
 
 Tahapan selanjutnya akan mencakup:
 

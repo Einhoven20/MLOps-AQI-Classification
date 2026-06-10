@@ -11,7 +11,9 @@ from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.pipeline import Pipeline
 
-mlflow.set_tracking_uri("file:./mlruns")
+mlflow.set_tracking_uri(
+    os.getenv("MLFLOW_TRACKING_URI", "http://localhost:5000")
+)
 
 def train_model(n_estimators, max_depth):
 
@@ -64,7 +66,11 @@ def train_model(n_estimators, max_depth):
         mlflow.log_metric("accuracy", acc)
         mlflow.log_metric("f1_score", f1)
 
-        mlflow.sklearn.log_model(model, "model")
+        mlflow.sklearn.log_model(
+            sk_model=model,
+            artifact_path="model",
+            registered_model_name="aqi-classifier"
+        )
 
         print(f"Accuracy: {acc}")
         print(f"F1 Score: {f1}")

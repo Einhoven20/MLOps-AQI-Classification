@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   mlflow-server:
     build: .
@@ -26,6 +24,13 @@ services:
       - mlflow-server
     ports:
       - "8000:8000"
+    networks:
+      - mlops-network
+
+  model-serving:
+    image: aqi-serving:latest
+    depends_on:
+      - mlflow-server
     networks:
       - mlops-network
 
