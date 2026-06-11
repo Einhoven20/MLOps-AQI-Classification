@@ -594,6 +594,56 @@ Pendekatan ini mensimulasikan horizontal scaling pada layanan inferensi sehingga
 
 ---
 
+# Continuous Training (CT)
+
+Proyek ini mengimplementasikan mekanisme **Continuous Training (CT)** menggunakan GitHub Actions untuk mensimulasikan retraining model secara otomatis berdasarkan kondisi tertentu.
+
+## Trigger Retraining
+
+Saat ini terdapat dua skenario pemicu retraining:
+
+### 1. Performance-Based Trigger
+
+Retraining dijalankan apabila nilai akurasi model berada di bawah ambang batas yang telah ditentukan.
+
+```python
+THRESHOLD = 0.95
+```
+
+Pada implementasi saat ini, nilai threshold sengaja ditetapkan lebih tinggi dari performa model Production untuk keperluan simulasi dan demonstrasi mekanisme Continuous Training. Dalam lingkungan produksi, nilai threshold sebaiknya ditentukan berdasarkan kebutuhan bisnis dan Service Level Objective (SLO) yang berlaku.
+
+### 2. Schedule-Based Trigger
+
+Retraining dapat dijalankan secara otomatis berdasarkan jadwal menggunakan GitHub Actions.
+
+Untuk keperluan demonstrasi digunakan konfigurasi:
+
+```yaml
+schedule:
+  - cron: "*/5 * * * *"
+```
+
+yang menjalankan workflow setiap 5 menit. Pada implementasi produksi, jadwal dapat diubah menjadi mingguan atau bulanan sesuai frekuensi masuknya data baru.
+
+## Evaluasi dan Promosi Model
+
+Setelah retraining selesai, sistem akan:
+
+1. Mengevaluasi performa model kandidat.
+2. Mengambil performa model Production saat ini dari MLflow Model Registry.
+3. Membandingkan kedua performa tersebut.
+4. Memberikan keputusan promosi atau penolakan.
+
+Model baru hanya akan dipromosikan apabila memiliki performa yang lebih baik dibandingkan model Production yang sedang aktif. Mekanisme ini bertujuan untuk mencegah penurunan kualitas model akibat retraining yang menghasilkan performa lebih rendah.
+
+Workflow Continuous Training tersedia pada:
+
+```text
+.github/workflows/continuous-training.yml
+```
+
+---
+
 # Status Proyek
 
 Saat ini proyek telah mengimplementasikan:
@@ -601,19 +651,25 @@ Saat ini proyek telah mengimplementasikan:
 - Data ingestion dan preprocessing.
 - Experiment tracking menggunakan MLflow.
 - Dataset versioning menggunakan DVC.
-- Model Registry dan versioning model.
-- GitHub Actions untuk automation pipeline.
+- Model Registry dan versioning model menggunakan MLflow.
+- GitHub Actions untuk automation pipeline (CI).
 - Docker Compose orchestration.
 - MLflow Model Serving.
 - Simulasi horizontal scaling menggunakan beberapa replika container.
+- Monitoring dan observability menggunakan Prometheus, Grafana, dan cAdvisor.
+- Eksposur metrik layanan melalui endpoint `/metrics`.
+- Dashboard monitoring untuk throughput, latency, CPU usage, memory usage, dan distribusi prediksi.
+- Continuous Training (CT) menggunakan GitHub Actions.
+- Mekanisme retraining berbasis threshold performa dan jadwal otomatis.
+- Evaluasi komparatif antara model kandidat dan model Production.
 
-Tahapan selanjutnya akan mencakup:
+Pengembangan lanjutan:
 
-- Feature engineering untuk data time-series
-- Pelatihan model klasifikasi risiko kualitas udara
-- Implementasi deteksi data drift
-- Deployment model sebagai API
-- Monitoring performa model
+- Implementasi data drift detection yang lebih komprehensif.
+- Otomatisasi promosi model secara penuh pada MLflow Registry.
+- Integrasi alert Grafana/Prometheus ke pipeline retraining.
+- Deployment ke lingkungan cloud atau server produksi.
+- Monitoring kualitas data dan model secara real-time.
 
 ---
 

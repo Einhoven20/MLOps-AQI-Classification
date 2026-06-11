@@ -1,0 +1,45 @@
+name: Continuous Training
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    - cron: "*/5 * * * *"
+
+jobs:
+  continuous-training:
+    runs-on: ubuntu-latest
+
+    env:
+      MLFLOW_TRACKING_URI: file:./mlruns
+      MLFLOW_ALLOW_FILE_STORE: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Log trigger source
+        run: |
+          echo "[TRIGGER] Continuous Training workflow started"
+
+      - name: Run training
+        run: python src/train.py
+
+      - name: Run evaluation
+        run: python src/evaluate.py
+
+      - name: Check trigger
+        run: python src/check_trigger.py
+
+      - name: Compare models
+        run: python src/compare_models.py
