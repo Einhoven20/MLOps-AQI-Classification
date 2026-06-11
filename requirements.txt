@@ -10,3 +10,5 @@ fastapi>=0.104
 uvicorn>=0.24
 python-dotenv>=1.0
 pytest>=8.0
+prometheus-fastapi-instrumentator
+prometheus-client

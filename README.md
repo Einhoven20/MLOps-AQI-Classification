@@ -508,39 +508,168 @@ Untuk penggunaan harian, alur yang direkomendasikan adalah:
 
 ---
 
-## Model Registry
+# MLflow Model Registry dan Model Serving
 
-Model yang digunakan untuk inferensi adalah:
+Model hasil training didaftarkan ke MLflow Model Registry dengan nama:
 
-- Model Name: `aqi-classifier`
-- Version: 5
-- Stage: Production
+```text
+aqi-classifier
+```
 
-Model ini dipilih berdasarkan hasil eksperimen MLflow terbaru dan disimpan sebagai simulasi registry lokal melalui artefak yang tercatat di `mlruns/`. Pada environment Docker Compose, aplikasi inference akan mencoba memuat model dari registry terlebih dahulu, lalu fallback ke artefak lokal bila metadata registry belum tersedia.
+Versi model yang dipilih untuk serving diberikan alias:
 
-Model dapat diakses menggunakan MLflow Model Registry dengan URI: models:/aqi-classifier
+```text
+@production
+```
+
+Model dapat dijalankan sebagai REST API menggunakan MLflow Models.
+
+## Menjalankan Model Serving
+
+Pastikan MLflow Tracking Server telah berjalan.
+
+```powershell
+$env:MLFLOW_TRACKING_URI="http://localhost:5000"
+```
+
+Kemudian jalankan:
+
+```bash
+mlflow models serve -m "models:/aqi-classifier@production" -p 5001 --no-conda
+```
+
+Endpoint prediksi tersedia pada:
+
+```text
+http://localhost:5001/invocations
+```
+
+Contoh payload:
+
+```json
+{
+  "dataframe_records": [
+    {
+      "pm2_5": 3.14,
+      "pm10": 3.54,
+      "co": 94.31,
+      "no2": 0.34,
+      "o3": 3.98,
+      "temperature": 298.26,
+      "humidity": 91,
+      "pressure": 1010,
+      "wind_speed": 0.89,
+      "location": "Balikpapan"
+    }
+  ]
+}
+```
+---
+
+# Horizontal Scaling
+
+Untuk mensimulasikan penanganan beban kerja yang lebih tinggi, layanan model serving dapat dijalankan dalam beberapa replika menggunakan Docker Compose.
+
+Menjalankan tiga replika:
+
+```bash
+docker compose up -d --scale model-serving=3
+```
+
+Verifikasi replika:
+
+```bash
+docker compose ps
+```
+
+Output akan menampilkan beberapa instance model serving, misalnya:
+
+```text
+model-serving-1
+model-serving-2
+model-serving-3
+```
+
+Pendekatan ini mensimulasikan horizontal scaling pada layanan inferensi sehingga model dapat dilayani oleh beberapa instance secara paralel.
+
+---
+
+# Continuous Training (CT)
+
+Proyek ini mengimplementasikan mekanisme **Continuous Training (CT)** menggunakan GitHub Actions untuk mensimulasikan retraining model secara otomatis berdasarkan kondisi tertentu.
+
+## Trigger Retraining
+
+Saat ini terdapat dua skenario pemicu retraining:
+
+### 1. Performance-Based Trigger
+
+Retraining dijalankan apabila nilai akurasi model berada di bawah ambang batas yang telah ditentukan.
+
+```python
+THRESHOLD = 0.95
+```
+
+Pada implementasi saat ini, nilai threshold sengaja ditetapkan lebih tinggi dari performa model Production untuk keperluan simulasi dan demonstrasi mekanisme Continuous Training. Dalam lingkungan produksi, nilai threshold sebaiknya ditentukan berdasarkan kebutuhan bisnis dan Service Level Objective (SLO) yang berlaku.
+
+### 2. Schedule-Based Trigger
+
+Retraining dapat dijalankan secara otomatis berdasarkan jadwal menggunakan GitHub Actions.
+
+Untuk keperluan demonstrasi digunakan konfigurasi:
+
+```yaml
+schedule:
+  - cron: "*/5 * * * *"
+```
+
+yang menjalankan workflow setiap 5 menit. Pada implementasi produksi, jadwal dapat diubah menjadi mingguan atau bulanan sesuai frekuensi masuknya data baru.
+
+## Evaluasi dan Promosi Model
+
+Setelah retraining selesai, sistem akan:
+
+1. Mengevaluasi performa model kandidat.
+2. Mengambil performa model Production saat ini dari MLflow Model Registry.
+3. Membandingkan kedua performa tersebut.
+4. Memberikan keputusan promosi atau penolakan.
+
+Model baru hanya akan dipromosikan apabila memiliki performa yang lebih baik dibandingkan model Production yang sedang aktif. Mekanisme ini bertujuan untuk mencegah penurunan kualitas model akibat retraining yang menghasilkan performa lebih rendah.
+
+Workflow Continuous Training tersedia pada:
+
+```text
+.github/workflows/continuous-training.yml
+```
 
 ---
 
 # Status Proyek
 
-Tahap pengembangan saat ini telah mencakup:
+Saat ini proyek telah mengimplementasikan:
 
-- Inisialisasi struktur proyek MLOps
-- Konfigurasi GitHub Codespaces
-- Standarisasi dependensi proyek
-- Implementasi data ingestion dari OpenWeather API
-- Implementasi preprocessing data (cleaning dan transformasi awal)
-- Dokumentasi pipeline data ingestion dan preprocessing
-- Versioning dan manajemen dataset menggunakan DVC dan remote storage local
+- Data ingestion dan preprocessing.
+- Experiment tracking menggunakan MLflow.
+- Dataset versioning menggunakan DVC.
+- Model Registry dan versioning model menggunakan MLflow.
+- GitHub Actions untuk automation pipeline (CI).
+- Docker Compose orchestration.
+- MLflow Model Serving.
+- Simulasi horizontal scaling menggunakan beberapa replika container.
+- Monitoring dan observability menggunakan Prometheus, Grafana, dan cAdvisor.
+- Eksposur metrik layanan melalui endpoint `/metrics`.
+- Dashboard monitoring untuk throughput, latency, CPU usage, memory usage, dan distribusi prediksi.
+- Continuous Training (CT) menggunakan GitHub Actions.
+- Mekanisme retraining berbasis threshold performa dan jadwal otomatis.
+- Evaluasi komparatif antara model kandidat dan model Production.
 
-Tahapan selanjutnya akan mencakup:
+Pengembangan lanjutan:
 
-- Feature engineering untuk data time-series
-- Pelatihan model klasifikasi risiko kualitas udara
-- Implementasi deteksi data drift
-- Deployment model sebagai API
-- Monitoring performa model
+- Implementasi data drift detection yang lebih komprehensif.
+- Otomatisasi promosi model secara penuh pada MLflow Registry.
+- Integrasi alert Grafana/Prometheus ke pipeline retraining.
+- Deployment ke lingkungan cloud atau server produksi.
+- Monitoring kualitas data dan model secara real-time.
 
 ---
 
