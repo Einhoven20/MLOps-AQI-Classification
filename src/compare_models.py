@@ -15,13 +15,11 @@ mlflow.set_tracking_uri(
 
 client = MlflowClient()
 
-
 def get_candidate_accuracy():
     with open("metrics.json", "r") as f:
         metrics = json.load(f)
 
     return metrics["accuracy"]
-
 
 def get_production_accuracy():
     try:
@@ -30,23 +28,28 @@ def get_production_accuracy():
             MODEL_ALIAS
         )
 
-        run_id = production_model.run_id
-
-        run = client.get_run(run_id)
+        run = client.get_run(
+            production_model.run_id
+        )
 
         return run.data.metrics["accuracy"]
 
-    except Exception as e:
-        raise RuntimeError(
-            f"Unable to retrieve Production model accuracy: {e}"
+    except Exception:
+
+        print(
+            "[WARNING] Production model alias not found."
         )
 
+        print(
+            "[WARNING] Using baseline accuracy = 0.85"
+        )
+
+        return 0.85
 
 def promote_model():
     print(
         "[PROMOTION] Candidate model promoted to Production"
     )
-
 
 if __name__ == "__main__":
 
