@@ -6,7 +6,8 @@ import mlflow.pyfunc
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-
+from prometheus_fastapi_instrumentator import Instrumentator
+from prometheus_client import Counter
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 LOCAL_MLRUNS_ROOT = BASE_DIR / "mlruns"
@@ -14,7 +15,7 @@ LOCAL_MLRUNS_ROOT = BASE_DIR / "mlruns"
 mlflow.set_tracking_uri("http://mlflow-server:5000")
 
 app = FastAPI(title="AQI Prediction API")
-
+Instrumentator().instrument(app).expose(app)
 
 class PredictionInput(BaseModel):
     pm2_5: float
@@ -28,6 +29,11 @@ class PredictionInput(BaseModel):
     wind_speed: float
     location: str
 
+prediction_counter = Counter(
+    "aqi_prediction_total",
+    "Jumlah prediksi per kelas",
+    ["prediction"]
+)
 
 def _latest_local_model_path() -> Path:
     model_files = list(LOCAL_MLRUNS_ROOT.rglob("MLmodel"))
@@ -56,6 +62,9 @@ def predict(payload: PredictionInput):
 
     try:
         prediction = model.predict(input_frame)
+        prediction_counter.labels(
+            prediction=str(prediction[0])
+        ).inc()
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Prediction failed: {exc}") from exc
 
